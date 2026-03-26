@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KolkataRail AI Platform</title>
+  
+  <meta name="theme-color" content="#020617" />
+  <meta name="description" content="KolkataRail Intelligence & Safety Portal" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      background-image: 
+        radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+        radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 0.15) 0, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 0.15) 0, transparent 50%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .glass-nav {
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .portal-card {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      opacity: 0.5;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .card-blue:hover { box-shadow: 0 20px 40px -10px rgba(59, 130, 246, 0.2); }
+    .card-purple:hover { box-shadow: 0 20px 40px -10px rgba(168, 85, 247, 0.2); }
+
+    .icon-wrapper {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .portal-card:hover .icon-wrapper {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .blue-grad {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .purple-grad {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+    }
+    
+    .emerald-grad {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+    }
+    .card-emerald:hover { box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.2); }
+
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle at center, black, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+      z-index: -1;
+    }
+
+    .enter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 1.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: gap 0.3s ease;
+    }
+
+    .portal-card:hover .enter-btn {
+      gap: 1rem;
+    }
+    
+    .blue-text { color: #60a5fa; }
+    .purple-text { color: #d8b4fe; }
+    .emerald-text { color: #6ee7b7; }
+
+    /* Particles Animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.2; }
+      50% { transform: translateY(-20px) scale(1.1); opacity: 0.4; }
+    }
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* --- Auth Modal & Form Styles --- */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .auth-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border-radius: 1.5rem; width: 100%; max-width: 400px; padding: 2.5rem 2rem;
+      transform: translateY(20px) scale(0.95); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+    .modal-overlay.active .auth-card { transform: translateY(0) scale(1); }
+    
+    .form-input {
+      width: 100%; background: rgba(2, 6, 23, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.75rem;
+      padding: 0.75rem 1rem; color: white; transition: all 0.3s;
+    }
+    .form-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+    
+    .toggle-bg { background: rgba(2, 6, 23, 0.6); padding: 0.3rem; border-radius: 99px; position: relative; display: flex; }
+    .toggle-btn { flex: 1; text-align: center; padding: 0.5rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; z-index: 2; transition: color 0.3s; }
+    .toggle-pill { position: absolute; top: 0.3rem; bottom: 0.3rem; width: calc(50% - 0.3rem); background: linear-gradient(135deg, #3b82f6, #6366f1); border-radius: 99px; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+    .is-signup .toggle-pill { transform: translateX(100%); }
+    
+    .auth-view { display: none; animation: fadeIn 0.4s ease forwards; }
+    .auth-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #10b981; color: white; padding: 0.75rem 1.5rem; border-radius: 99px;
+      font-weight: 500; display: flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  
+  <!-- Animated Background Grid -->
+  <div class="bg-grid"></div>
+  
+  <!-- Particles -->
+  <div class="particle" style="top: 20%; left: 15%; width: 100px; height: 100px; animation: float 8s ease-in-out infinite;"></div>
+  <div class="particle" style="top: 60%; right: 10%; width: 150px; height: 150px; animation: float 12s ease-in-out infinite reverse;"></div>
+  <div class="particle" style="top: 80%; left: 30%; width: 80px; height: 80px; animation: float 10s ease-in-out infinite 2s;"></div>
+
+  <!-- Header -->
+  <nav class="glass-nav sticky top-0 z-50 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 p-2 rounded-lg shell">
+          <i class="fa-solid fa-train-subway text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">
+            KolkataRail AI
+          </h1>
+        </div>
+      </div>
+      
+      <!-- Auth Switcher -->
+      <div id="nav-auth-container">
+        <!-- Replaced dynamically by JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col items-center justify-center p-6 relative z-10 w-full max-w-6xl mx-auto mt-8 sm:mt-0">
+    
+    <!-- Hero Text -->
+    <div class="text-center mb-12 max-w-2xl">
+      <h2 class="text-4xl sm:text-5xl font-black mb-4 tracking-tight leading-tight">
+        Next-Generation <br/>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Commuter Ecosystem</span>
+      </h2>
+      <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+        Select a portal below to access advanced AI-driven tools for smarter commuting, live intelligence, and personal safety on the Kolkata Suburban network.
+      </p>
+    </div>
+
+    <!-- Portals Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl px-4">
+      
+      <!-- Card 1: Crowd Intelligence -->
+      <a href="./index.html" class="portal-card card-blue p-8 no-underline group">
+        <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+          <i class="fa-solid fa-chart-network text-8xl text-blue-500"></i>
+        </div>
+        
+        <div class="icon-wrapper blue-grad text-white relative z-10">
+          <i class="fa-solid fa-users-viewfinder"></i>
+        </div>
+        
+        <h3 class="text-2xl font-bold mb-3 text-white relative z-10">Crowd Intelligence</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 relative z-10">
+          Real-time train crowding data, predictive machine learning models, smart route analytics, and crowdsourced live reports to help you navigate peak hours safely.
+        </p>
+        
+        <div class="enter-btn blue-text relative z-10">
+          Launch Dashboard <i class="fa-solid fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- Card 2: NischaySathi Bot -->
+      <a href="./nischaysathi.html" onclick="checkAuth(event, this.href)" class="portal-card card-purple p-8 no-underline group">
+        <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+          <i class="fa-solid fa-shield-halved text-8xl text-purple-500"></i>
+        </div>
+
+        <div class="icon-wrapper purple-grad text-white relative z-10">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        
+        <h3 class="text-2xl font-bold mb-3 text-white relative z-10">NischaySathi Bot</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 relative z-10">
+          Your AI safety companion. Ask questions about your legal rights on railways, report incidents instantly, and automatically generate emergency First Information Reports (FIRs).
+        </p>
+        
+        <div class="enter-btn purple-text relative z-10">
+          Launch Chatbot <i class="fa-solid fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- Card 3: Live Crowd Simulation -->
+      <a href="./simulation.html" class="portal-card card-emerald p-8 no-underline group">
+        <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+          <i class="fa-solid fa-satellite-dish text-8xl text-emerald-500"></i>
+        </div>
+
+        <div class="icon-wrapper emerald-grad text-white relative z-10">
+          <i class="fa-solid fa-satellite"></i>
+        </div>
+        
+        <h3 class="text-2xl font-bold mb-3 text-white relative z-10">Live Simulation</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 relative z-10">
+          Track real-time commuter locations, simulate GPS pings across compartments, and view live geographic population density mapping across Kolkata suburban stations.
+        </p>
+        
+        <div class="enter-btn emerald-text relative z-10">
+          Launch Simulation <i class="fa-solid fa-arrow-right"></i>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Footer Note -->
+    <div class="mt-16 text-center text-xs text-slate-500 font-medium tracking-wide opacity-60">
+      SYSTEM STATUS: <span class="text-emerald-400 ml-1">● ONLINE</span><br/>
+      Kolkata Suburban Railway • AI Division
+    </div>
+
+  </main>
+
+  <!-- Auth Modal Overlay -->
+  <div id="auth-modal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="auth-card" onclick="event.stopPropagation()">
+      <button onclick="closeModal()" class="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="text-center mb-6">
+        <h3 id="auth-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Welcome Back</h3>
+        <p class="text-sm text-slate-400 mt-1">Access your secure safety companion.</p>
+      </div>
+      
+      <!-- Toggle Sign In / Sign Up -->
+      <div id="auth-toggle" class="toggle-bg mb-6 relative">
+        <div class="toggle-pill"></div>
+        <div class="toggle-btn text-white" onclick="switchTab('signin')">Sign In</div>
+        <div class="toggle-btn text-slate-400" onclick="switchTab('signup')">Sign Up</div>
+      </div>
+      
+      <!-- Sign In Form -->
+      <form id="view-signin" class="auth-view active" onsubmit="handleAuth(event)">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 ml-1">Phone or Email</label>
+            <input type="text" required class="form-input" placeholder="e.g. 9876543210" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 ml-1">Password</label>
+            <input type="password" required class="form-input" placeholder="••••••••" />
+          </div>
+        </div>
+        <button type="submit" class="w-full mt-6 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/30 transition-all flex justify-center items-center gap-2">
+          <span class="btn-text">Sign In securely</span>
+          <i class="fa-solid fa-lock btn-icon"></i>
+        </button>
+      </form>
+      
+      <!-- Sign Up Form -->
+      <form id="view-signup" class="auth-view" onsubmit="handleAuth(event)">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 ml-1">Full Name</label>
+            <input type="text" required class="form-input" placeholder="e.g. Anjali Gupta" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 ml-1">Phone Number</label>
+            <input type="tel" required class="form-input" placeholder="+91 9876543210" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1 ml-1">Create Password</label>
+            <input type="password" required class="form-input" placeholder="••••••••" />
+          </div>
+        </div>
+        <button type="submit" class="w-full mt-6 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-purple-500/30 transition-all flex justify-center items-center gap-2">
+          <span class="btn-text">Create Account</span>
+          <i class="fa-solid fa-user-plus btn-icon"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Success Toast -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">Successfully logged in!</span>
+  </div>
+
+  <script>
+    // --- State Management ---
+    let isLoggedIn = localStorage.getItem('kr_logged_in') === 'true';
+    let userProfile = JSON.parse(localStorage.getItem('kr_user')) || null;
+    let pendingRedirect = null;
+    
+    // --- Elements ---
+    const navContainer = document.getElementById('nav-auth-container');
+    const modal = document.getElementById('auth-modal');
+    const toggleBg = document.getElementById('auth-toggle');
+    const viewSignin = document.getElementById('view-signin');
+    const viewSignup = document.getElementById('view-signup');
+    const toggleBtns = document.querySelectorAll('.toggle-btn');
+    const title = document.getElementById('auth-title');
+    const toast = document.getElementById('toast');
+    
+    // --- Initialize Navbar Content ---
+    function updateNav() {
+      if (isLoggedIn) {
+        navContainer.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="hidden sm:block text-right">
+              <div class="text-sm font-semibold text-white tracking-wide">${userProfile?.name || 'Commuter'}</div>
+              <div class="text-[10px] text-emerald-400 uppercase tracking-widest flex items-center justify-end gap-1 font-bold mt-0.5"><div class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div> VERIFIED</div>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg cursor-pointer border-2 border-slate-700 hover:border-slate-500 transition-colors" title="Sign Out" onclick="logout()">
+              ${userProfile?.name ? userProfile.name.charAt(0).toUpperCase() : 'C'}
+            </div>
+          </div>
+        `;
+      } else {
+        navContainer.innerHTML = `
+          <button onclick="openModal()" class="px-5 py-2.5 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700 hover:border-slate-500 text-sm font-semibold transition-all duration-300 flex items-center gap-2 shadow-sm">
+            <i class="fa-regular fa-user"></i> Sign In
+          </button>
+        `;
+      }
+    }
+    updateNav();
+    
+    // --- Core Logic ---
+    function checkAuth(e, url) {
+      if (!isLoggedIn) {
+        e.preventDefault();
+        pendingRedirect = url;
+        openModal();
+      }
+    }
+    
+    function openModal() {
+      modal.classList.add('active');
+    }
+
+    function closeModal(e) {
+      // If triggered by click event, ensure we aren't clicking inside the card
+      if(e && e.target !== modal && e.type === 'click') return; 
+      modal.classList.remove('active');
+      pendingRedirect = null;
+    }
+    
+    function switchTab(tab) {
+      if (tab === 'signup') {
+        toggleBg.classList.add('is-signup');
+        toggleBtns[0].classList.replace('text-white', 'text-slate-400');
+        toggleBtns[1].classList.replace('text-slate-400', 'text-white');
+        viewSignin.classList.remove('active');
+        viewSignup.classList.add('active');
+        title.innerText = "Create Account";
+      } else {
+        toggleBg.classList.remove('is-signup');
+        toggleBtns[1].classList.replace('text-white', 'text-slate-400');
+        toggleBtns[0].classList.replace('text-slate-400', 'text-white');
+        viewSignup.classList.remove('active');
+        viewSignin.classList.add('active');
+        title.innerText = "Welcome Back";
+      }
+    }
+    
+    // Mock Login/Signup Simulation
+    function handleAuth(e) {
+      e.preventDefault();
+      const form = e.target;
+      const inputs = form.querySelectorAll('input');
+      const btnText = form.querySelector('.btn-text');
+      const btnIcon = form.querySelector('.btn-icon');
+      
+      const originalText = btnText.innerText;
+      const originalIcon = btnIcon.className;
+      
+      // Loading State
+      btnText.innerText = "Authenticating...";
+      btnIcon.className = "fa-solid fa-circle-notch fa-spin";
+      
+      // Mock Network Request Delay (800ms)
+      setTimeout(() => {
+        // Extract Name if Signup, else extract prefix from email for display if Signin
+        const nameFallback = form.id === 'view-signup' ? inputs[0].value : (inputs[0].value.includes('@') ? inputs[0].value.split('@')[0] : 'User');
+        
+        localStorage.setItem('kr_logged_in', 'true');
+        localStorage.setItem('kr_user', JSON.stringify({ name: nameFallback }));
+        
+        isLoggedIn = true;
+        userProfile = { name: nameFallback };
+        
+        closeModal();
+        updateNav();
+        showToast("Access Granted. Welcome securely.");
+        
+        // Restore button state
+        btnText.innerText = originalText;
+        btnIcon.className = originalIcon;
+        form.reset();
+        
+        // Proceed to intended URL if they clicked NischaySathi card earlier
+        if (pendingRedirect) {
+          setTimeout(() => {
+            window.location.href = pendingRedirect;
+          }, 600);
+        }
+      }, 800);
+    }
+    
+    // Handles clicking the User Profile to Sign Out
+    function logout() {
+      if(confirm("Are you sure you want to sign out?")) {
+        localStorage.removeItem('kr_logged_in');
+        localStorage.removeItem('kr_user');
+        isLoggedIn = false;
+        userProfile = null;
+        updateNav();
+        
+        showToast("Signed out successfully.", "#ef4444"); // Red toast
+        
+        // If they are on a secured page, they should ideally be kicked out, 
+        // but since we are modifying portal.html we just update UI.
+      }
+    }
+    
+    // Dynamic Toast Controller
+    function showToast(msg, color="#10b981") {
+      document.getElementById('toast-msg').innerText = msg;
+      
+      toast.style.background = color;
+      toast.style.boxShadow = `0 10px 25px -5px ${color}80`;
+      
+      const icon = toast.querySelector('i');
+      if(color === "#ef4444") icon.className = "fa-solid fa-shield-halved"; // Generic icon for signout
+      else icon.className = "fa-solid fa-circle-check";
+      
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+
+</body>
+</html>

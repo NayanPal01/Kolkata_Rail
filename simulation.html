@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KolkataRail — Live Crowd Simulation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0a0e1a;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+.bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-mesh::before{content:'';position:absolute;top:-40%;left:-20%;width:80%;height:80%;background:radial-gradient(ellipse,rgba(99,102,241,0.12) 0%,transparent 70%);animation:float1 18s ease-in-out infinite}
+.bg-mesh::after{content:'';position:absolute;bottom:-30%;right:-10%;width:70%;height:70%;background:radial-gradient(ellipse,rgba(16,185,129,0.08) 0%,transparent 70%);animation:float2 22s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,-60px)}}
+.glass{background:rgba(15,23,42,0.6);backdrop-filter:blur(20px);border:1px solid rgba(99,102,241,0.15)}
+.glass-card{background:rgba(15,23,42,0.45);backdrop-filter:blur(16px);border:1px solid rgba(99,102,241,0.12);border-radius:16px;transition:all 0.3s}
+.glass-card:hover{border-color:rgba(99,102,241,0.3);box-shadow:0 8px 32px rgba(99,102,241,0.1)}
+#map{height:400px;border-radius:16px;border:1px solid rgba(99,102,241,0.2);z-index:1}
+.comp-cell{border-radius:10px;padding:12px 8px;text-align:center;transition:all 0.3s;border:1px solid transparent}
+.comp-safe{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3)}
+.comp-caution{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3)}
+.comp-avoid{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3)}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-active{background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.6)}
+.status-inactive{background:#ef4444}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;border-radius:12px;color:white;font-weight:600;cursor:pointer;transition:all 0.25s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(99,102,241,0.4)}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);border:none;border-radius:12px;color:white;font-weight:600;cursor:pointer;transition:all 0.25s}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(239,68,68,0.4)}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fadeInUp 0.4s ease forwards}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(99,102,241,0.3);border-radius:3px}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.4);border:1px solid rgba(99,102,241,0.08);margin-bottom:6px}
+.station-bar{height:6px;border-radius:3px;transition:width 0.5s ease}
+.debug-log{font-family:monospace;font-size:10px;color:#94a3b8;background:rgba(0,0,0,0.3);border-radius:8px;padding:8px 12px;max-height:100px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState, useRef, useEffect} = React;
+
+/* ── API: always port 8000 (FastAPI backend) ── */
+const API_BASE = `${window.location.protocol}//${window.location.hostname}:8000`;
+
+/* ── Compartment Grid Component ────────────────────────── */
+function CompartmentGrid({compartments}) {
+    const COMPS = ["S1","S2","S3","S4","S5","S6","S7","S8","S9"];
+    return (
+        <div className="glass-card p-4 anim-in">
+            <h3 className="text-sm font-bold text-indigo-300 mb-3">🚃 Compartment Crowd Map <span className="text-[10px] text-slate-500 font-normal ml-1">(by distance from server)</span></h3>
+            <div className="grid grid-cols-9 gap-2">
+                {COMPS.map((c, i) => {
+                    const d = compartments?.[c] || {count:0, level:"SAFE", color:"#10b981", range:`${i*10}-${i<8?(i+1)*10:'∞'}m`};
+                    const cls = d.level==="AVOID"?"comp-avoid":d.level==="CAUTION"?"comp-caution":"comp-safe";
+                    return (
+                        <div key={c} className={`comp-cell ${cls}`}>
+                            <div className="text-xs font-bold text-white">{c}</div>
+                            <div className="text-lg font-black mt-1" style={{color:d.color}}>{d.count}</div>
+                            <div className="text-[9px] font-medium mt-0.5" style={{color:d.color}}>{d.level}</div>
+                            <div className="text-[8px] text-slate-500 mt-0.5">{d.range || `${i*10}-${(i+1)*10}m`}</div>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="flex items-center gap-4 mt-3 text-[10px] text-slate-400">
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-500/50"></span> SAFE</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500/30 border border-amber-500/50"></span> CAUTION</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-500/30 border border-red-500/50"></span> AVOID</span>
+            </div>
+        </div>
+    );
+}
+
+/* ── User List Component ───────────────────────────────── */
+function UserList({users}) {
+    const entries = Object.entries(users || {});
+    if (!entries.length) return <div className="text-sm text-slate-500 text-center py-4">Waiting for users to connect...</div>;
+    return (
+        <div className="glass-card p-4 anim-in">
+            <h3 className="text-sm font-bold text-indigo-300 mb-3">👥 Connected Users ({entries.length})</h3>
+            {entries.map(([uid, u]) => (
+                <div key={uid} className="user-row">
+                    <div className="w-3 h-3 rounded-full flex-shrink-0" style={{background:u.color}}></div>
+                    <div className="flex-1 min-w-0">
+                        <div className="text-xs font-semibold text-white">{u.name}</div>
+                <div className="text-[10px] text-slate-400">{u.station} · {u.distance_m}m from server</div>
+                    </div>
+                    <div className="text-xs font-mono font-bold text-indigo-400">{u.compartment}</div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/* ── Station Crowds Component ──────────────────────────── */
+function StationCrowds({crowds}) {
+    const entries = Object.entries(crowds || {}).sort((a,b) => b[1]-a[1]);
+    if (!entries.length) return null;
+    const mx = Math.max(...entries.map(e => e[1]), 1);
+    return (
+        <div className="glass-card p-4 anim-in">
+            <h3 className="text-sm font-bold text-indigo-300 mb-3">🚉 Station Density</h3>
+            {entries.map(([station, count]) => (
+                <div key={station} className="mb-2">
+                    <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-300 font-medium">{station}</span>
+                        <span className="text-white font-bold">{count} user{count>1?'s':''}</span>
+                    </div>
+                    <div className="w-full bg-slate-800 rounded-full h-1.5">
+                        <div className="station-bar" style={{
+                            width:`${(count/mx)*100}%`,
+                            background: count>=3?'#ef4444':count>=2?'#f59e0b':'#10b981'
+                        }}></div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/* ══════════════════════════════════════════════════════════
+   MAIN APP
+   ══════════════════════════════════════════════════════════ */
+function App() {
+    // ── UI state ──
+    const [tracking, setTracking] = useState(false);
+    const [userName, setUserName] = useState("");
+    const [myPos, setMyPos]       = useState(null);
+    const [simState, setSimState] = useState(null);
+    const [error, setError]       = useState(null);
+    const [accuracy, setAccuracy] = useState(null);
+    const [logs, setLogs]         = useState([]);
+
+    // ── Refs (never go stale inside setInterval) ──
+    const posRef    = useRef(null);
+    const uidRef    = useRef(null);
+    const nameRef   = useRef("");
+    const mapRef    = useRef(null);
+    const mapObj    = useRef(null);
+    const markers   = useRef({});
+    const stnMarkers= useRef([]);
+    const pingTimer = useRef(null);
+    const pollTimer = useRef(null);
+    const geoWatch  = useRef(null);
+
+    const addLog = (msg) => {
+        console.log("[SIM]", msg);
+        setLogs(prev => [...prev.slice(-6), `${new Date().toLocaleTimeString()}: ${msg}`]);
+    };
+
+    // ── Init Leaflet map + click-to-set-location ──
+    useEffect(() => {
+        if (!mapObj.current && mapRef.current) {
+            const m = L.map(mapRef.current, {center:[22.5726,88.3639], zoom:13});
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+                attribution:'© OpenStreetMap', maxZoom:19
+            }).addTo(m);
+
+            // TAP ON MAP = set your location (fallback when GPS blocked)
+            m.on('click', (e) => {
+                const p = {lat: e.latlng.lat, lng: e.latlng.lng};
+                posRef.current = p;
+                setMyPos(p);
+                setAccuracy(0);
+                addLog(`📍 Location set via map tap: ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`);
+                // Immediately ping with new position
+                setTimeout(doPing, 300);
+            });
+
+            mapObj.current = m;
+        }
+        return () => { if(mapObj.current){mapObj.current.remove();mapObj.current=null} };
+    }, []);
+
+    // ── Update map when simState changes ──
+    useEffect(() => {
+        if (!mapObj.current || !simState) return;
+        const map = mapObj.current;
+
+        // clear old markers
+        Object.values(markers.current).forEach(m => map.removeLayer(m));
+        markers.current = {};
+        stnMarkers.current.forEach(m => map.removeLayer(m));
+        stnMarkers.current = [];
+
+        const users = simState.users || {};
+        const bounds = [];
+
+        Object.entries(users).forEach(([uid, u]) => {
+            const icon = L.divIcon({
+                className:'x',
+                html:`<div style="width:28px;height:28px;border-radius:50%;background:${u.color};border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:white">${(u.compartment||'').replace('S','')}</div>`,
+                iconSize:[28,28], iconAnchor:[14,14]
+            });
+            const m = L.marker([u.lat, u.lng], {icon}).addTo(map);
+            m.bindPopup(`<b>${u.name}</b><br>${u.station} (${u.distance_m}m)<br>Zone: ${u.compartment}`);
+            markers.current[uid] = m;
+            bounds.push([u.lat, u.lng]);
+        });
+
+        // nearby station dots
+        if (simState.stations_db && simState.center) {
+            const c = simState.center;
+            [...simState.stations_db].sort((a,b) => {
+                return Math.hypot(a.lat-c.lat,a.lng-c.lng) - Math.hypot(b.lat-c.lat,b.lng-c.lng);
+            }).slice(0,5).forEach(s => {
+                const icon = L.divIcon({
+                    className:'y',
+                    html:`<div style="width:12px;height:12px;border-radius:50%;background:#6366f1;border:2px solid #a5b4fc;box-shadow:0 0 6px rgba(99,102,241,0.5)"></div>`,
+                    iconSize:[12,12], iconAnchor:[6,6]
+                });
+                const m = L.marker([s.lat,s.lng],{icon}).addTo(map);
+                m.bindPopup(`<b>🚉 ${s.name}</b>`);
+                stnMarkers.current.push(m);
+            });
+        }
+
+        if (bounds.length===1) map.setView(bounds[0], 17);
+        else if (bounds.length>1) map.fitBounds(bounds, {padding:[60,60], maxZoom:18});
+    }, [simState]);
+
+    // ── Ping backend (uses REFS, never stale) ──
+    async function doPing() {
+        const pos = posRef.current;
+        if (!pos) { addLog("⏳ Waiting for GPS fix..."); return; }
+        // Build clean payload (no null values)
+        const payload = { lat: pos.lat, lng: pos.lng };
+        if (uidRef.current) payload.user_id = uidRef.current;
+        if (nameRef.current) payload.name = nameRef.current;
+        const url = `${API_BASE}/sim/ping`;
+        try {
+            addLog(`📤 Pinging ${url}...`);
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                const txt = await resp.text();
+                addLog(`❌ Ping HTTP ${resp.status}: ${txt.slice(0,100)}`);
+                return;
+            }
+            const data = await resp.json();
+            uidRef.current = data.user_id;
+            addLog(`✅ Pinged → ${data.station} (${data.compartment}) [${data.total_users} users]`);
+        } catch(e) {
+            addLog(`❌ Ping error: ${e.message}`);
+        }
+    }
+
+    // ── Poll state (uses REFS, never stale) ──
+    async function doPoll() {
+        try {
+            const resp = await fetch(`${API_BASE}/sim/state`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            setSimState(data);
+        } catch(e) {
+            addLog(`❌ Poll failed: ${e.message}`);
+        }
+    }
+
+    // ── START ──
+    function startTracking() {
+        setTracking(true);
+        setError(null);
+
+        const name = userName.trim() || `User-${Math.random().toString(36).slice(2,6)}`;
+        setUserName(name);
+        nameRef.current = name;
+        addLog(`🛰️ Starting as "${name}"...`);
+        addLog(`📡 API: ${API_BASE}`);
+
+        // Try GPS — but it may be blocked over HTTP on phones
+        if (navigator.geolocation) {
+            geoWatch.current = navigator.geolocation.watchPosition(
+                (gp) => {
+                    const p = {lat: gp.coords.latitude, lng: gp.coords.longitude};
+                    posRef.current = p;
+                    setMyPos(p);
+                    setAccuracy(Math.round(gp.coords.accuracy));
+                },
+                (err) => {
+                    addLog(`⚠️ GPS blocked — TAP ON THE MAP to set your location!`);
+                    setError("GPS blocked over HTTP — tap the map to set location");
+                },
+                {enableHighAccuracy:true, maximumAge:3000, timeout:10000}
+            );
+        } else {
+            addLog(`⚠️ No GPS — TAP ON THE MAP to set your location!`);
+        }
+
+        // Delayed first ping (give GPS 2s to lock)
+        setTimeout(doPing, 2000);
+
+        // Recurring ping every 4s
+        pingTimer.current = setInterval(doPing, 4000);
+
+        // Poll state immediately + every 3s
+        doPoll();
+        pollTimer.current = setInterval(doPoll, 3000);
+    }
+
+    // ── STOP ──
+    function stopTracking() {
+        setTracking(false);
+        if (geoWatch.current!=null) navigator.geolocation.clearWatch(geoWatch.current);
+        if (pingTimer.current) clearInterval(pingTimer.current);
+        if (pollTimer.current) clearInterval(pollTimer.current);
+        addLog("⏹️ Stopped");
+    }
+
+    // ── RESET ──
+    async function resetSim() {
+        try {
+            await fetch(`${API_BASE}/sim/reset`, {method:"POST"});
+            setSimState(null);
+            addLog("🔄 Reset done");
+        } catch(e) { addLog(`❌ Reset failed: ${e.message}`); }
+    }
+
+    useEffect(() => () => stopTracking(), []);
+
+    const totalUsers = simState?.total_users || 0;
+
+    return (
+        <div className="relative z-10 min-h-screen">
+            {/* Header */}
+            <header className="glass sticky top-0 z-50 px-6 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-black text-sm shadow-lg">📡</div>
+                    <div>
+                        <h1 className="text-base font-bold text-white tracking-tight">Live Crowd Simulation</h1>
+                        <p className="text-[10px] text-slate-400 -mt-0.5">KolkataRail · GPS-Based Crowd Detection</p>
+                    </div>
+                </div>
+                <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                    <span className={`status-dot ${tracking?'status-active pulse':'status-inactive'}`}></span>
+                    {tracking ? `${totalUsers} connected` : 'Offline'}
+                </span>
+            </header>
+
+            <main className="max-w-4xl mx-auto px-4 py-6 space-y-5">
+
+                {/* Setup Card (before tracking) */}
+                {!tracking && (
+                    <div className="glass-card p-6 anim-in">
+                        <h2 className="text-lg font-bold text-white mb-2">🛰️ Start Crowd Tracking</h2>
+                        <p className="text-sm text-slate-400 mb-4">
+                            Enter your name and tap Start. If GPS works, your location auto-updates.
+                            <b className="text-amber-400"> If GPS is blocked (phones over HTTP), tap on the map to set your location!</b>
+                        </p>
+                        <input type="text" placeholder="Your name (e.g. Nayan, Priya...)"
+                            value={userName} onChange={e=>setUserName(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl bg-slate-800/60 border border-indigo-500/20 text-white text-sm outline-none focus:border-indigo-500/50 mb-3"
+                        />
+                        <button onClick={startTracking} className="btn-primary px-6 py-2.5 text-sm w-full">
+                            📍 Enable Location &amp; Start
+                        </button>
+                        {error && <p className="text-xs text-red-400 mt-2">{error}</p>}
+                        <p className="text-[10px] text-slate-500 mt-2">Server: {API_BASE}</p>
+                    </div>
+                )}
+
+                {/* Controls (while tracking) */}
+                {tracking && (
+                    <div className="flex gap-3 anim-in">
+                        <button onClick={stopTracking} className="btn-danger px-4 py-2 text-xs flex-1">⏹️ Stop</button>
+                        <button onClick={resetSim} className="btn-primary px-4 py-2 text-xs flex-1">🔄 Reset All</button>
+                    </div>
+                )}
+
+                {/* GPS info bar */}
+                {tracking && myPos && (
+                    <div className="glass-card p-3 flex items-center justify-between text-xs anim-in">
+                        <span className="text-slate-400">📍 GPS: <span className="text-white font-mono">{myPos.lat.toFixed(5)}, {myPos.lng.toFixed(5)}</span></span>
+                        {accuracy && <span className="text-slate-400">Accuracy: <span className={`font-bold ${accuracy<=10?'text-emerald-400':accuracy<=30?'text-amber-400':'text-red-400'}`}>{accuracy}m</span></span>}
+                    </div>
+                )}
+
+                {/* Debug log */}
+                {logs.length > 0 && (
+                    <div className="debug-log anim-in">
+                        {logs.map((l,i) => <div key={i}>{l}</div>)}
+                    </div>
+                )}
+
+                {/* Map */}
+                <div className="glass-card p-3 anim-in">
+                    <div ref={mapRef} id="map"></div>
+                </div>
+
+                {/* Compartment Grid */}
+                <CompartmentGrid compartments={simState?.compartments}/>
+
+                {/* Side panels */}
+                <div className="grid md:grid-cols-2 gap-5">
+                    <UserList users={simState?.users}/>
+                    <StationCrowds crowds={simState?.station_crowds}/>
+                </div>
+
+                {/* How It Works */}
+                <div className="glass-card p-5 anim-in">
+                    <h3 className="text-sm font-bold text-indigo-300 mb-3">💡 How It Works</h3>
+                    <div className="grid md:grid-cols-3 gap-4 text-xs text-slate-300">
+                        <div className="flex gap-2">
+                            <span className="text-lg">📱</span>
+                            <div><b className="text-white">1. GPS Ping</b><br/>Each phone sends GPS every 4s to the server</div>
+                        </div>
+                        <div className="flex gap-2">
+                            <span className="text-lg">🗺️</span>
+                            <div><b className="text-white">2. Station Mapping</b><br/>Backend maps lat/lng to nearest railway station via haversine</div>
+                        </div>
+                        <div className="flex gap-2">
+                            <span className="text-lg">🚃</span>
+                            <div><b className="text-white">3. Compartment Zone</b><br/>Relative position → compartment S1-S9 crowd distribution</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

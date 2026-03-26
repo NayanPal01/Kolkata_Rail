@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+kolkataRail/
+
+# Environment variables
+.env
+
+# Databases
+*.sqlite3
+legal_rag_db/
+
+# Models
+*.pkl
+
+# Data files
+*.csv
+
+# Generated outputs
+generated_firs/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "ipc_354",
+    "section": "IPC 354",
+    "title": "Assault or criminal force to woman with intent to outrage her modesty",
+    "text": "Whoever assaults or uses criminal force to any woman, intending to outrage or knowing it to be likely that he will thereby outrage her modesty, shall be punished with imprisonment of either description for a term which shall not be less than one year but which may extend to five years, and shall also be liable to fine.",
+    "crime_types": ["sexual_harassment", "molestation", "eve_teasing"],
+    "keywords": ["outrage modesty", "assault woman", "criminal force woman", "touch woman", "grope"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_354a",
+    "section": "IPC 354A",
+    "title": "Sexual harassment and punishment for sexual harassment",
+    "text": "A man committing any of the following acts: physical contact and advances involving unwelcome and explicit sexual overtures; or a demand or request for sexual favours; or showing pornography against the will of a woman; or making sexually coloured remarks, shall be guilty of the offence of sexual harassment.",
+    "crime_types": ["sexual_harassment", "eve_teasing"],
+    "keywords": ["sexual harassment", "unwelcome contact", "sexual overtures", "sexually coloured remarks"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_354b",
+    "section": "IPC 354B",
+    "title": "Assault or use of criminal force to woman with intent to disrobe",
+    "text": "Any man who assaults or uses criminal force to any woman or abets such act with the intention of disrobing or compelling her to be naked shall be punished with imprisonment of not less than three years.",
+    "crime_types": ["sexual_harassment", "molestation"],
+    "keywords": ["disrobe", "undress", "strip", "naked", "remove clothes"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "ipc_354c",
+    "section": "IPC 354C",
+    "title": "Voyeurism",
+    "text": "Any man who watches, or captures the image of a woman engaging in a private act in circumstances where she would usually have the expectation of not being observed either by the perpetrator or by any other person.",
+    "crime_types": ["voyeurism", "sexual_harassment"],
+    "keywords": ["photograph", "video", "camera", "watch secretly", "film", "record"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_354d",
+    "section": "IPC 354D",
+    "title": "Stalking",
+    "text": "Any man who follows a woman and contacts, or attempts to contact such woman to foster personal interaction repeatedly despite a clear indication of disinterest by such woman, or monitors the use by a woman of the internet, email or any other form of electronic communication commits the offence of stalking.",
+    "crime_types": ["stalking"],
+    "keywords": ["follow", "stalk", "monitor", "track", "repeatedly contact", "harass repeatedly"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_376",
+    "section": "IPC 376",
+    "title": "Punishment for rape",
+    "text": "Whoever commits rape shall be punished with rigorous imprisonment of either description for a term which shall not be less than ten years, but which may extend to imprisonment for life.",
+    "crime_types": ["rape", "sexual_assault"],
+    "keywords": ["rape", "sexual assault", "forced intercourse"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "ipc_352",
+    "section": "IPC 352",
+    "title": "Punishment for assault or criminal force otherwise than on grave provocation",
+    "text": "Whoever assaults or uses criminal force to any person otherwise than on grave and sudden provocation given by that person, shall be punished with imprisonment of either description for a term which may extend to three months, or with fine which may extend to five hundred rupees, or with both.",
+    "crime_types": ["physical_assault"],
+    "keywords": ["push", "hit", "strike", "punch", "kick", "assault", "force", "attack", "shove", "beat"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "ipc_323",
+    "section": "IPC 323",
+    "title": "Punishment for voluntarily causing hurt",
+    "text": "Whoever, except in the case provided for by section 334, voluntarily causes hurt, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine which may extend to one thousand rupees, or with both.",
+    "crime_types": ["physical_assault"],
+    "keywords": ["hurt", "injury", "wound", "bruise", "bleed", "pain", "harm"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "ipc_324",
+    "section": "IPC 324",
+    "title": "Voluntarily causing hurt by dangerous weapons or means",
+    "text": "Whoever, except in the case provided for by section 334, voluntarily causes hurt by means of any instrument for shooting, stabbing or cutting, or any instrument which, used as a weapon of offence, is likely to cause death, or by means of fire or any heated substance, or by means of any poison or corrosive substance shall be punished.",
+    "crime_types": ["physical_assault", "weapon_attack"],
+    "keywords": ["knife", "weapon", "blade", "stab", "cut", "sharp", "gun", "fire", "burn"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "ipc_379",
+    "section": "IPC 379",
+    "title": "Punishment for theft",
+    "text": "Whoever commits theft shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.",
+    "crime_types": ["theft"],
+    "keywords": ["steal", "theft", "stolen", "pick pocket", "missing wallet", "phone stolen", "bag stolen"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "ipc_380",
+    "section": "IPC 380",
+    "title": "Theft in dwelling house",
+    "text": "Whoever commits theft in any building, tent or vessel, which building, tent or vessel is used as a human dwelling, or used for the custody of property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
+    "crime_types": ["theft"],
+    "keywords": ["theft in compartment", "steal in coach", "stolen in train", "compartment theft"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "ipc_382",
+    "section": "IPC 382",
+    "title": "Theft after preparation made for causing death, hurt or restraint",
+    "text": "Whoever commits theft, having made preparation for causing death, or hurt, or restraint, or fear of death, or of hurt, or of restraint, to any person, in order to the committing of such theft, or in order to the effecting of his escape after the committing of such theft, shall be punished with rigorous imprisonment for a term which may extend to ten years.",
+    "crime_types": ["theft", "chain_snatching"],
+    "keywords": ["snatch", "grab", "chain snatch", "snatching", "loot", "robbery"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_383",
+    "section": "IPC 383",
+    "title": "Extortion",
+    "text": "Whoever intentionally puts any person in fear of any injury to that person, or to any other, and thereby dishonestly induces the person so put in fear to deliver to any person any property or valuable security commits extortion.",
+    "crime_types": ["extortion", "threat"],
+    "keywords": ["extort", "demand money", "threaten for money", "blackmail"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_503",
+    "section": "IPC 503",
+    "title": "Criminal intimidation",
+    "text": "Whoever threatens another with any injury to his person, reputation or property, or to the person or reputation of any one in whom that person is interested, with intent to cause alarm to that person, or to cause that person to do any act which he is not legally bound to do.",
+    "crime_types": ["threat", "verbal_abuse"],
+    "keywords": ["threaten", "threat", "intimidate", "scare", "warn harm", "jaan se marunga"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "ipc_504",
+    "section": "IPC 504",
+    "title": "Intentional insult with intent to provoke breach of the peace",
+    "text": "Whoever intentionally insults, and thereby gives provocation to any person, intending or knowing it to be likely that such provocation will cause him to break the public peace, or to commit any other offence, shall be punished.",
+    "crime_types": ["verbal_abuse"],
+    "keywords": ["insult", "abuse", "gali", "verbal abuse", "shout", "scold", "humiliate", "taunt"],
+    "severity": "LOW"
+  },
+  {
+    "id": "ipc_509",
+    "section": "IPC 509",
+    "title": "Word, gesture or act intended to insult the modesty of a woman",
+    "text": "Whoever, intending to insult the modesty of any woman, utters any word, makes any sound or gesture, or exhibits any object, intending that such word or sound shall be heard, or that such gesture or object shall be seen by such woman, shall be punished with simple imprisonment for a term which may extend to three years, and also with fine.",
+    "crime_types": ["eve_teasing", "verbal_abuse", "sexual_harassment"],
+    "keywords": ["eve tease", "catcall", "whistle", "comment on woman", "lewd remark", "gesture woman"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "railways_145",
+    "section": "Railways Act 1989 — Section 145",
+    "title": "Penalty for making noise, nuisance etc.",
+    "text": "If any person in any railway carriage or upon any part of a railway — uses abusive or obscene language; or commits any nuisance; or wilfully and without lawful excuse interferes with the convenience of other passengers, he shall be punishable with imprisonment for a term which may extend to one year, or with fine which may extend to five hundred rupees, or with both.",
+    "crime_types": ["verbal_abuse", "nuisance", "eve_teasing"],
+    "keywords": ["nuisance", "disturbance", "abusive language", "obscene", "interfere passengers"],
+    "severity": "LOW"
+  },
+  {
+    "id": "railways_147",
+    "section": "Railways Act 1989 — Section 147",
+    "title": "Penalty for travelling without pass or ticket",
+    "text": "If any person travels or attempts to travel in a railway without a pass or ticket, he shall be punishable with imprisonment for a term which may extend to six months, or with fine which may extend to one thousand rupees, or with both.",
+    "crime_types": ["ticketless_travel"],
+    "keywords": ["no ticket", "without ticket", "ticketless", "free travel"],
+    "severity": "LOW"
+  },
+  {
+    "id": "railways_150",
+    "section": "Railways Act 1989 — Section 150",
+    "title": "Endangering safety of persons travelling by railway",
+    "text": "Whoever, with intent to endanger the safety of any person travelling by railway, or knowing that he is likely to endanger such safety, does any act or omits to do what he is legally bound to do, shall be punishable with imprisonment for life, or with rigorous imprisonment for a term which may extend to ten years.",
+    "crime_types": ["physical_assault", "endangering_safety"],
+    "keywords": ["push off train", "throw from train", "endanger safety", "obstruct track", "danger"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "railways_152",
+    "section": "Railways Act 1989 — Section 152",
+    "title": "Maliciously wrecking or attempting to wreck a train",
+    "text": "Whoever maliciously does, or attempts to do, any act or omits to do any act which he is legally bound to do, and the doing or omission of which endangers the safety of any person travelling by railway, shall be punishable with imprisonment for life.",
+    "crime_types": ["sabotage"],
+    "keywords": ["wreck train", "derail", "sabotage", "bomb", "explosive"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "poc_act",
+    "section": "Protection of Children from Sexual Offences Act (POCSO) 2012",
+    "title": "Sexual assault against minors",
+    "text": "The POCSO Act provides protection to children from offences of sexual assault, sexual harassment and pornography and provides for establishment of Special Courts for trial of such offences. Any sexual act against a person under 18 years falls under POCSO.",
+    "crime_types": ["sexual_harassment", "molestation", "sexual_assault"],
+    "keywords": ["child", "minor", "under 18", "school student", "kid", "boy girl under 18"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "sc_st_act",
+    "section": "SC/ST (Prevention of Atrocities) Act 1989",
+    "title": "Atrocities against Scheduled Castes and Scheduled Tribes",
+    "text": "An act to prevent atrocities against Scheduled Castes and Scheduled Tribes. Any intentional insult or intimidation with intent to humiliate a member of a Scheduled Caste or Scheduled Tribe in any place within public view is punishable.",
+    "crime_types": ["caste_discrimination", "verbal_abuse"],
+    "keywords": ["caste abuse", "dalit", "SC ST", "untouchability", "caste insult"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_392",
+    "section": "IPC 392 / BNS 309",
+    "title": "Punishment for robbery",
+    "text": "Whoever commits robbery shall be punished with rigorous imprisonment for a term which may extend to ten years, and shall also be liable to fine; and, if the robbery be committed on the highway between sunset and sunrise, the imprisonment may be extended to fourteen years.",
+    "crime_types": ["robbery", "theft", "chain_snatching"],
+    "keywords": ["robbery", "robbed", "loot", "looted", "mugging", "mugged", "highway robbery", "forceful theft", "snatch and run"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_393",
+    "section": "IPC 393 / BNS 310",
+    "title": "Attempt to commit robbery",
+    "text": "Whoever attempts to commit robbery shall be punished with rigorous imprisonment for a term which may extend to seven years, and shall also be liable to fine.",
+    "crime_types": ["robbery", "theft"],
+    "keywords": ["attempted robbery", "tried to rob", "attempt to loot", "tried to snatch"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "ipc_397",
+    "section": "IPC 397 / BNS 312",
+    "title": "Robbery or dacoity with attempt to cause death or grievous hurt",
+    "text": "If, at the time of committing robbery or dacoity, the offender uses any deadly weapon, or causes grievous hurt to any person, or attempts to cause death or grievous hurt to any person, the imprisonment shall not be less than seven years.",
+    "crime_types": ["robbery", "physical_assault"],
+    "keywords": ["armed robbery", "robbery with weapon", "knife robbery", "dacoity", "gang robbery", "robbery with injury"],
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "ipc_356",
+    "section": "IPC 356",
+    "title": "Assault or criminal force in attempt to commit theft of property carried by a person",
+    "text": "Whoever assaults or uses criminal force to any person, in attempting to commit theft on any property which that person is then wearing or carrying, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
+    "crime_types": ["robbery", "theft", "chain_snatching"],
+    "keywords": ["snatch from person", "grab bag", "pull chain", "force theft", "assault for theft"],
+    "severity": "HIGH"
+  },
+  {
+    "id": "bnss_173",
+    "section": "BNSS Section 173 (replaces CrPC S.154)",
+    "title": "Information in cognizable cases — First Information Report",
+    "text": "Every information relating to the commission of a cognizable offence, if given orally to an officer in charge of a police station, shall be reduced to writing by him or under his direction, and be read over to the informant; and every such information, whether given in writing or reduced to writing as aforesaid, shall be signed by the person giving it, and the substance thereof shall be entered in a book to be kept by such officer in such form as the State Government may prescribe. Under BNSS 2023, FIR can also be filed electronically and through digital means.",
+    "crime_types": ["robbery", "theft", "physical_assault", "sexual_harassment", "molestation", "stalking", "chain_snatching", "verbal_abuse", "threat", "voyeurism", "rape"],
+    "keywords": ["FIR", "first information report", "file complaint", "register case", "police complaint", "cognizable offence", "BNSS", "Section 173"],
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "bns_331",
+    "section": "BNS 331 (replaces IPC 379)",
+    "title": "Theft — Bharatiya Nyaya Sanhita",
+    "text": "Whoever commits theft shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both. Under the new BNS 2023, this replaces the earlier IPC Section 379.",
+    "crime_types": ["theft", "robbery"],
+    "keywords": ["theft BNS", "new theft law", "BNS 331", "stolen property new law"],
+    "severity": "MEDIUM"
+  }
+]

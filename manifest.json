@@ -1,0 +1,37 @@
+{
+  "name": "KolkataRail Intelligence",
+  "short_name": "KolkataRail",
+  "description": "AI Safety System for Kolkata suburban railways",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "categories": ["utilities", "navigation"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "File Complaint",
+      "url": "/index.html#nirbhoy",
+      "description": "Report a railway incident"
+    },
+    {
+      "name": "Check Crowd",
+      "url": "/index.html#crowd",
+      "description": "Check train crowd levels"
+    }
+  ]
+}

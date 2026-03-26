@@ -1,0 +1,1730 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>KolkataRail Intelligence</title>
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="KolkataRail" />
+    <link rel="manifest" href="manifest.json" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #020617;
+        background-image:
+          radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+          radial-gradient(
+            at 50% 0%,
+            hsla(225, 39%, 30%, 0.2) 0,
+            transparent 50%
+          ),
+          radial-gradient(
+            at 100% 0%,
+            hsla(339, 49%, 30%, 0.2) 0,
+            transparent 50%
+          );
+        background-attachment: fixed;
+        color: #f8fafc;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .glass {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glass-card {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      .glass-input {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+      .glass-input:focus {
+        background: rgba(30, 41, 59, 0.8);
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+      }
+      textarea.glass-input:focus {
+        border-color: #f43f5e;
+        box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.2);
+      }
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 4px;
+      }
+      .loader {
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        border-top: 3px solid #3b82f6;
+        width: 22px;
+        height: 22px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .live-dot {
+        height: 8px;
+        width: 8px;
+        background: #ef4444;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 8px #ef4444;
+        animation: pulseRed 2s infinite;
+      }
+      @keyframes pulseRed {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        70% {
+          transform: scale(1);
+          box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+        }
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        }
+      }
+      .bounce1 {
+        animation: bounce 1.2s infinite;
+      }
+      .bounce2 {
+        animation: bounce 1.2s 0.2s infinite;
+      }
+      .bounce3 {
+        animation: bounce 1.2s 0.4s infinite;
+      }
+      @keyframes bounce {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-6px);
+        }
+      }
+      .msg-enter {
+        animation: fadeUp 0.25s ease-out;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      select option {
+        background: #1e293b;
+        color: white;
+      }
+      @media (max-width: 640px) {
+        .hide-mobile {
+          display: none;
+        }
+        main {
+          padding: 0.75rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      const CROWD_API = `http://${window.location.hostname}:8000`;
+     
+
+      // Convert 24h "HH:MM" to 12h "h:MM AM/PM"
+      const to12h = (t) => {
+        if (!t || !t.includes(":")) return t || "—";
+        const [hh, mm] = t.split(":").map(Number);
+        const suffix = hh >= 12 ? "PM" : "AM";
+        const h12 = hh % 12 || 12;
+        return `${h12}:${String(mm).padStart(2, "0")} ${suffix}`;
+      };
+
+      // ── Shared ─────────────────────────────────────────────────────────────────────
+      const Spinner = () => <div className="loader mx-auto"></div>;
+
+      const Alert = ({ type, msg }) => {
+        if (!msg) return null;
+        const cfg =
+          {
+            error: {
+              cls: "bg-red-500/10 border-red-500/40 text-red-400",
+              icon: "fa-circle-exclamation",
+            },
+            success: {
+              cls: "bg-green-500/10 border-green-500/40 text-green-400",
+              icon: "fa-check-circle",
+            },
+            info: {
+              cls: "bg-blue-500/10 border-blue-500/40 text-blue-400",
+              icon: "fa-info-circle",
+            },
+          }[type] || {};
+        return (
+          <div
+            className={`p-3 rounded-xl border flex gap-3 items-start mb-3 ${cfg.cls}`}
+          >
+            <i className={`fa-solid ${cfg.icon} mt-0.5 flex-shrink-0`}></i>
+            <p className="text-sm">{msg}</p>
+          </div>
+        );
+      };
+
+      const Header = ({ tab, setTab }) => (
+        <nav className="glass sticky top-0 z-50 px-4 sm:px-6 py-3 flex justify-between items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+              <i className="fa-solid fa-train-subway text-white text-lg"></i>
+            </div>
+            <div>
+              <h1 className="text-base sm:text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                KolkataRail
+              </h1>
+              <p className="text-[10px] text-slate-400 hide-mobile">
+                AI Safety System
+              </p>
+            </div>
+          </div>
+          <div className="flex bg-slate-800/60 p-1 rounded-xl border border-slate-700/40 gap-1">
+            {[
+              {
+                id: "crowd",
+                icon: "fa-users",
+                label: "Crowd",
+                active: "bg-blue-600",
+              },
+              {
+                id: "stats",
+                icon: "fa-chart-line",
+                label: "Stats",
+                active: "bg-indigo-600",
+              },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5
+                    ${tab === t.id ? `${t.active} text-white shadow` : "text-slate-400 hover:text-white hover:bg-slate-700/50"}`}
+              >
+                <i className={`fa-solid ${t.icon}`}></i>
+                <span className="hidden sm:inline">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+      );
+
+      // ── Badge config ───────────────────────────────────────────────────────────────
+      const badgeColors = {
+        RED: {
+          pill: "text-red-400 bg-red-400/10 border-red-500/30",
+          border: "border-l-4 border-l-red-500",
+          dot: "bg-red-500",
+        },
+        YELLOW: {
+          pill: "text-yellow-400 bg-yellow-400/10 border-yellow-500/30",
+          border: "border-l-4 border-l-yellow-500",
+          dot: "bg-yellow-500",
+        },
+        GREEN: {
+          pill: "text-green-400 bg-green-400/10 border-green-500/30",
+          border: "border-l-4 border-l-green-500",
+          dot: "bg-green-500",
+        },
+      };
+      const heatColor = {
+        RED: "bg-red-500",
+        YELLOW: "bg-yellow-500",
+        GREEN: "bg-green-500",
+        "NO DATA": "bg-slate-700",
+      };
+      const heatColorML = {
+        RED: "bg-red-400/60",
+        YELLOW: "bg-yellow-400/60",
+        GREEN: "bg-green-400/60",
+        "NO DATA": "bg-slate-800",
+      };
+
+      // ── Signal breakdown pill ──────────────────────────────────────────────────────
+      const SignalBar = ({ label, pct, color }) => (
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-slate-500 w-8 shrink-0">
+            {label}
+          </span>
+          <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full ${color}`}
+              style={{ width: `${pct}%` }}
+            ></div>
+          </div>
+          <span className="text-[10px] text-slate-500 w-7 text-right">
+            {pct}%
+          </span>
+        </div>
+      );
+
+      // ── Crowd Report Modal ─────────────────────────────────────────────────────────
+      const ReportModal = ({ train, onClose, onSuccess }) => {
+        const [level, setLevel] = useState("");
+        const [loading, setLoading] = useState(false);
+        const [error, setError] = useState("");
+        const [done, setDone] = useState(null);
+
+        const submit = async () => {
+          if (!level) return;
+          setLoading(true);
+          setError("");
+          try {
+            const r = await axios.post(`${CROWD_API}/api/trains/report`, {
+              train_number: train.number || train.train_number,
+              crowd_level: level,
+              user_id: `web_${Date.now()}`,
+            });
+            setDone(r.data);
+            onSuccess && onSuccess(r.data);
+          } catch (e) {
+            setError(e.response?.data?.detail || "Could not submit report");
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        const trainNum = train.number || train.train_number;
+
+        return (
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4"
+            onClick={(e) => e.target === e.currentTarget && onClose()}
+          >
+            <div className="glass-card rounded-2xl w-full max-w-sm p-5">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <p className="font-semibold text-white">Report Crowd</p>
+                  <p className="text-xs text-slate-400">
+                    {trainNum} · {train.name}
+                  </p>
+                </div>
+                <button
+                  onClick={onClose}
+                  className="text-slate-500 hover:text-white p-1"
+                >
+                  <i className="fa-solid fa-xmark text-lg"></i>
+                </button>
+              </div>
+
+              {done ? (
+                <div className="text-center py-3 space-y-3">
+                  <div className="text-3xl">✅</div>
+                  <p className="text-green-400 font-semibold">
+                    Report submitted!
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Updated badge:{" "}
+                    <span
+                      className={`font-bold ${done.updated_badge === "RED" ? "text-red-400" : done.updated_badge === "YELLOW" ? "text-yellow-400" : "text-green-400"}`}
+                    >
+                      {done.updated_badge}
+                    </span>
+                    &nbsp;· {done.live_reports} live report
+                    {done.live_reports > 1 ? "s" : ""} now active
+                  </p>
+                  <button
+                    onClick={onClose}
+                    className="w-full bg-slate-700 hover:bg-slate-600 py-2.5 rounded-xl text-sm font-medium transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs text-slate-400 mb-3">
+                    How crowded is this train{" "}
+                    <span className="text-white font-medium">right now</span>?
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    {[
+                      {
+                        val: "RED",
+                        icon: "fa-triangle-exclamation",
+                        label: "Packed",
+                        cls: "border-red-500/50 text-red-400 bg-red-500/10",
+                        sel: "bg-red-500/30 border-red-400",
+                      },
+                      {
+                        val: "YELLOW",
+                        icon: "fa-circle-exclamation",
+                        label: "Moderate",
+                        cls: "border-yellow-500/50 text-yellow-400 bg-yellow-500/10",
+                        sel: "bg-yellow-500/30 border-yellow-400",
+                      },
+                      {
+                        val: "GREEN",
+                        icon: "fa-shield-check",
+                        label: "Spacious",
+                        cls: "border-green-500/50 text-green-400 bg-green-500/10",
+                        sel: "bg-green-500/30 border-green-400",
+                      },
+                    ].map((o) => (
+                      <button
+                        key={o.val}
+                        onClick={() => setLevel(o.val)}
+                        className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all
+                                    ${level === o.val ? o.sel : o.cls}`}
+                      >
+                        <i className={`fa-solid ${o.icon} text-xl`}></i>
+                        <span className="text-xs font-medium">{o.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <Alert type="error" msg={error} />
+                  <button
+                    onClick={submit}
+                    disabled={!level || loading}
+                    className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white py-3 rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                  >
+                    {loading ? (
+                      <>
+                        <i className="fa-solid fa-spinner fa-spin"></i>{" "}
+                        Submitting…
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa-solid fa-paper-plane"></i> Submit
+                        Report
+                      </>
+                    )}
+                  </button>
+                  <p className="text-center text-[10px] text-slate-600 mt-2">
+                    Reports feed into the live 20% signal — no account needed
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const StationSelect = ({
+        field,
+        label,
+        icon,
+        stations,
+        params,
+        setParams,
+      }) => {
+        const [query, setQuery] = useState("");
+        const [open, setOpen] = useState(false);
+        const wrapRef = useRef(null);
+
+        const filtered = query
+          ? stations.filter((s) =>
+              s.toLowerCase().includes(query.toLowerCase()),
+            )
+          : stations;
+
+        useEffect(() => {
+          const handler = (e) => {
+            if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+              setOpen(false);
+            }
+          };
+          document.addEventListener("mousedown", handler);
+          return () => document.removeEventListener("mousedown", handler);
+        }, []);
+
+        const displayValue = query || params[field] || "";
+
+        return (
+          <div ref={wrapRef} className="relative">
+            <label className="block text-xs text-slate-400 mb-1 ml-1">
+              {label}
+            </label>
+            <div className="relative">
+              <i
+                className={`fa-solid ${icon} absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none z-10`}
+              ></i>
+              <input
+                type="text"
+                value={displayValue}
+                onFocus={() => setOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setOpen(false);
+                    setQuery("");
+                  }
+                }}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setQuery(value);
+                  setParams((prev) => ({ ...prev, [field]: value }));
+                  if (!open) setOpen(true);
+                }}
+                placeholder="Type to search…"
+                className="w-full glass-input rounded-xl py-3 pl-9 pr-4 text-sm"
+                autoComplete="off"
+              />
+            </div>
+            {open && (
+              <div className="absolute z-[9999] mt-1 w-full max-h-52 overflow-y-auto bg-slate-800 border border-slate-600/50 rounded-xl shadow-2xl">
+                {filtered.length === 0 ? (
+                  <div className="px-4 py-3 text-xs text-slate-500">
+                    No stations match
+                  </div>
+                ) : (
+                  filtered.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => {
+                        setParams((prev) => ({ ...prev, [field]: s }));
+                        setOpen(false);
+                        setQuery("");
+                      }}
+                      className={`w-full text-left px-4 py-2 text-sm hover:bg-slate-700 transition-colors ${
+                        params[field] === s
+                          ? "text-blue-400 font-medium bg-blue-500/10"
+                          : "text-slate-300"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // ══════════════════════════════════════════════════════════════════════════════
+      // CROWD INTELLIGENCE TAB
+      // ══════════════════════════════════════════════════════════════════════════════
+      const CrowdIntelligence = () => {
+        const [stations, setStations] = useState([]);
+        const [params, setParams] = useState({
+          from_station: "Howrah Jn",
+          to_station: "Bandel Jn",
+        });
+        const [results, setResults] = useState(null);
+        const [loading, setLoading] = useState(false);
+        const [error, setError] = useState("");
+        const [ml, setMl] = useState({});
+        const [reportTrain, setReportTrain] = useState(null);
+        const [routeData, setRouteData] = useState({});
+
+        const FALLBACK_STATIONS = [
+          "Howrah Jn",
+          "Santragachi Jn",
+          "Shalimar",
+          "Andul",
+          "Dankuni",
+          "Singur",
+          "Gurap",
+          "Bandel Jn",
+          "Ambika Kalna",
+          "Katwa Jn",
+          "Burdwan",
+          "Memari",
+          "Sealdah",
+          "Dum Dum Jn",
+          "Dum Dum",
+          "Barasat",
+          "Ranaghat",
+          "Krishnanagar City Jn",
+          "Kalyani",
+          "Kalyani Simanta",
+          "Naihati Jn",
+          "Barrackpore",
+          "Titagarh",
+          "Santragachi Jn",
+          "Mecheda",
+          "Panskura",
+          "Kharagpur Jn",
+          "Dum Dum",
+          "Jessore Road",
+          "Shantipur",
+          "Ranaghat Jn",
+        ];
+
+        useEffect(() => {
+          setStations(FALLBACK_STATIONS);
+          axios
+            .get(`${CROWD_API}/api/stations`)
+            .then((r) => {
+              if (r.data?.stations?.length > 0) setStations(r.data.stations);
+            })
+            .catch(() => {});
+        }, []);
+
+        const [section, setSection] = useState("direct");
+
+        const search = async (e) => {
+          e.preventDefault();
+          setLoading(true);
+          setError("");
+          setResults(null);
+          setMl({});
+          setRouteData({});
+          setSection("direct");
+          const body = {
+            from_station: params.from_station,
+            to_station: params.to_station,
+          };
+          try {
+            const r = await axios.post(`${CROWD_API}/api/trains/search`, body, {
+              timeout: 120000,
+            });
+            setResults(r.data);
+            if (r.data.total_direct === 0 && r.data.total_reverse > 0)
+              setSection("reverse");
+          } catch (e) {
+            if (e.response?.status === 404) {
+              setResults({
+                from_station: params.from_station,
+                to_station: params.to_station,
+                direct_trains: [],
+                reverse_trains: [],
+                total_direct: 0,
+                total_reverse: 0,
+                total: 0,
+                weather: { condition: "clear", description: "No trains found" },
+              });
+              setError(
+                e.response?.data?.detail || "No trains found for this route.",
+              );
+            } else {
+              setError(
+                e.response?.data?.detail ||
+                  "Cannot reach Crowd Intelligence API on port 8000.",
+              );
+            }
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        const toggleML = async (trainNum) => {
+          if (ml[trainNum]?.data) {
+            setMl((p) => {
+              const n = { ...p };
+              delete n[trainNum];
+              return n;
+            });
+            return;
+          }
+          setMl((p) => ({ ...p, [trainNum]: { loading: true } }));
+          try {
+            const r = await axios.get(
+              `${CROWD_API}/api/trains/ml-compare/${trainNum}`,
+            );
+            setMl((p) => ({
+              ...p,
+              [trainNum]: { loading: false, data: r.data },
+            }));
+          } catch {
+            setMl((p) => ({
+              ...p,
+              [trainNum]: { loading: false, error: "Could not fetch ML data" },
+            }));
+          }
+        };
+
+        const toggleRoute = async (trainNum) => {
+          if (routeData[trainNum]?.stops) {
+            setRouteData((p) => {
+              const n = { ...p };
+              delete n[trainNum];
+              return n;
+            });
+            return;
+          }
+          setRouteData((p) => ({ ...p, [trainNum]: { loading: true } }));
+          try {
+            const r = await axios.get(
+              `${CROWD_API}/api/trains/${trainNum}/stops`,
+            );
+            setRouteData((p) => ({
+              ...p,
+              [trainNum]: { loading: false, stops: r.data.stops },
+            }));
+          } catch {
+            setRouteData((p) => ({
+              ...p,
+              [trainNum]: { loading: false, error: "Could not fetch route" },
+            }));
+          }
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* Search form */}
+            <div className="glass-card rounded-2xl p-5">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2.5">
+                  <i className="fa-solid fa-magnifying-glass-location text-blue-400"></i>
+                  <h2 className="font-semibold text-lg">
+                    Live Route Intelligence
+                  </h2>
+                </div>
+              </div>
+
+              <form onSubmit={search} className="space-y-3">
+                {/* From / Swap / To row */}
+                <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-end">
+                  <div className="sm:col-span-5">
+                    <StationSelect
+                      field="from_station"
+                      label="From Station"
+                      icon="fa-location-dot"
+                      stations={stations}
+                      params={params}
+                      setParams={setParams}
+                    />
+                  </div>
+                  <div className="sm:col-span-1 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setParams({
+                          ...params,
+                          from_station: params.to_station,
+                          to_station: params.from_station,
+                        })
+                      }
+                      className="bg-slate-700/50 hover:bg-slate-600 p-3 rounded-full border border-slate-600/30 transition-colors"
+                      title="Swap"
+                    >
+                      <i className="fa-solid fa-arrow-right-arrow-left text-slate-300"></i>
+                    </button>
+                  </div>
+                  <div className="sm:col-span-5">
+                    <StationSelect
+                      field="to_station"
+                      label="To Station"
+                      icon="fa-map-pin"
+                      stations={stations}
+                      params={params}
+                      setParams={setParams}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20"
+                >
+                  {loading ? (
+                    <>
+                      <i className="fa-solid fa-spinner fa-spin"></i> Analyzing
+                      Graph…
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa-solid fa-search"></i> Search Trains
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            <Alert type="error" msg={error} />
+
+            {/* Results */}
+            {results && (
+              <div className="space-y-4">
+                {/* Route summary header */}
+                <div className="glass-card rounded-2xl p-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-sm text-slate-300">
+                        <i className="fa-solid fa-location-dot text-green-400"></i>
+                        <span className="font-semibold text-white">
+                          {results.from_station}
+                        </span>
+                        <i className="fa-solid fa-arrow-right text-slate-500"></i>
+                        <i className="fa-solid fa-map-pin text-blue-400"></i>
+                        <span className="font-semibold text-white">
+                          {results.to_station}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <span className="live-dot"></span>
+                        <span className="text-xs text-slate-400">
+                          {results.total} train{results.total !== 1 ? "s" : ""}{" "}
+                          found
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-3 text-xs text-slate-400">
+                      {["GREEN", "YELLOW", "RED"].map((b) => (
+                        <span key={b} className="flex items-center gap-1">
+                          <span
+                            className={`w-2 h-2 rounded-full ${badgeColors[b].dot}`}
+                          ></span>
+                          {b === "GREEN"
+                            ? "SAFE"
+                            : b === "YELLOW"
+                              ? "CAUTION"
+                              : "AVOID"}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Weather strip */}
+                  {results.weather?.condition !== "clear" && (
+                    <div className="flex items-center gap-2 bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-2.5 text-xs text-slate-300 mt-3">
+                      <i
+                        className={`fa-solid ${results.weather.condition.includes("rain") ? "fa-cloud-rain text-blue-400" : "fa-smog text-yellow-400"}`}
+                      ></i>
+                      {results.weather.description}
+                    </div>
+                  )}
+
+                  {/* Section tabs — always show both so users understand */}
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() => setSection("direct")}
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium transition-all border ${section === "direct" ? "bg-green-500/15 text-green-400 border-green-500/40" : "bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700/60"}`}
+                    >
+                      <i className="fa-solid fa-arrow-right"></i>
+                      Direct ({results.total_direct})
+                    </button>
+                    <button
+                      onClick={() => setSection("reverse")}
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium transition-all border ${section === "reverse" ? "bg-amber-500/15 text-amber-400 border-amber-500/40" : "bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700/60"}`}
+                    >
+                      <i className="fa-solid fa-arrow-right-arrow-left"></i>
+                      Opposite ({results.total_reverse})
+                    </button>
+                  </div>
+                </div>
+
+                {/* Section info banner */}
+                {section === "direct" && results.total_direct > 0 && (
+                  <div className="flex items-center gap-2 bg-green-500/5 border border-green-500/20 rounded-xl px-4 py-2.5 text-xs">
+                    <i className="fa-solid fa-circle-check text-green-400"></i>
+                    <span className="text-green-300/90">
+                      <strong>{results.total_direct}</strong> direct train
+                      {results.total_direct !== 1 ? "s" : ""} from{" "}
+                      <strong>{results.from_station}</strong> →{" "}
+                      <strong>{results.to_station}</strong>
+                    </span>
+                  </div>
+                )}
+                {section === "reverse" && results.total_reverse > 0 && (
+                  <div className="flex items-center gap-2 bg-amber-500/5 border border-amber-500/20 rounded-xl px-4 py-2.5 text-xs">
+                    <i className="fa-solid fa-arrow-right-arrow-left text-amber-400"></i>
+                    <span className="text-amber-300/90">
+                      <strong>{results.total_reverse}</strong> train
+                      {results.total_reverse !== 1 ? "s" : ""} running{" "}
+                      <strong>{results.to_station}</strong> →{" "}
+                      <strong>{results.from_station}</strong> (opposite
+                      direction — these trains travel the other way)
+                    </span>
+                  </div>
+                )}
+                {section === "direct" && results.total_direct === 0 && (
+                  <div className="flex flex-col gap-2 bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-3 text-xs">
+                    <div className="flex items-center gap-2">
+                      <i className="fa-solid fa-info-circle text-amber-400"></i>
+                      <span className="text-slate-300">
+                        No direct trains from{" "}
+                        <strong>{results.from_station}</strong> →{" "}
+                        <strong>{results.to_station}</strong> in our database.
+                      </span>
+                    </div>
+                    {results.total_reverse > 0 && (
+                      <div className="flex items-center gap-2 text-amber-400/80">
+                        <i className="fa-solid fa-lightbulb"></i>
+                        <span>
+                          {results.total_reverse} train
+                          {results.total_reverse !== 1 ? "s" : ""} found going{" "}
+                          <strong>
+                            {results.to_station} → {results.from_station}
+                          </strong>{" "}
+                          — check the <strong>Opposite</strong> tab, or use the
+                          ⇄ swap button to search the reverse route.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {section === "reverse" && results.total_reverse === 0 && (
+                  <div className="flex items-center gap-2 bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-2.5 text-xs">
+                    <i className="fa-solid fa-info-circle text-slate-400"></i>
+                    <span className="text-slate-400">
+                      No trains running in the opposite direction (
+                      {results.to_station} → {results.from_station}).
+                    </span>
+                  </div>
+                )}
+
+                {/* Train cards */}
+                {(section === "direct"
+                  ? results.direct_trains
+                  : results.reverse_trains
+                )?.map((t, i) => {
+                  const b = (t.badge || "GREEN").toUpperCase();
+                  const bc = badgeColors[b] || badgeColors.GREEN;
+                  const trainNum = t.number || t.train_number;
+                  const mlData = ml[trainNum];
+                  const mlOpen = !!mlData;
+
+                  return (
+                    <div
+                      key={i}
+                      className={`glass-card rounded-xl overflow-hidden ${bc.border}`}
+                    >
+                      {/* Main info row */}
+                      <div className="p-4 flex flex-col sm:flex-row justify-between gap-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <span className="font-mono text-base font-bold bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                              {trainNum}
+                            </span>
+                            <span className="font-semibold text-slate-200">
+                              {t.name}
+                            </span>
+                            {t.type && (
+                              <span className="text-[10px] text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">
+                                {t.type}
+                              </span>
+                            )}
+                            {t.is_reverse && (
+                              <span className="text-[10px] text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">
+                                <i className="fa-solid fa-arrow-right-arrow-left mr-1"></i>
+                                OPPOSITE
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Route direction */}
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1.5">
+                            <span className="text-green-400 font-medium">
+                              {t.origin}
+                            </span>
+                            <i className="fa-solid fa-arrow-right text-slate-600 text-[8px]"></i>
+                            <span className="text-blue-400 font-medium">
+                              {t.dest}
+                            </span>
+                          </div>
+
+                          {/* Times with station names */}
+                          {t.depart && (
+                            <div className="flex items-center gap-2 text-xs text-slate-400 mb-1.5">
+                              <span className="flex items-center gap-1">
+                                <i className="fa-regular fa-clock text-slate-500"></i>
+                                <span className="text-white font-medium">
+                                  {to12h(t.depart)}
+                                </span>
+                                {t.depart_station && (
+                                  <span className="text-slate-500">
+                                    at {t.depart_station}
+                                  </span>
+                                )}
+                              </span>
+                              <i className="fa-solid fa-arrow-right text-slate-600 text-xs"></i>
+                              <span className="flex items-center gap-1">
+                                <i className="fa-regular fa-clock text-slate-500"></i>
+                                <span className="text-white font-medium">
+                                  {to12h(t.arrive)}
+                                </span>
+                                {t.arrive_station && (
+                                  <span className="text-slate-500">
+                                    at {t.arrive_station}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Signal meta row */}
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
+                            {t.source && (
+                              <span className="text-slate-500">
+                                <i className="fa-solid fa-brain mr-1 text-purple-400/70"></i>
+                                {t.source}
+                              </span>
+                            )}
+                            {t.trend && t.trend !== "unknown" && (
+                              <span
+                                className={
+                                  t.trend === "spiking"
+                                    ? "text-red-400"
+                                    : t.trend === "worsening"
+                                      ? "text-orange-400"
+                                      : t.trend === "improving"
+                                        ? "text-green-400"
+                                        : "text-slate-500"
+                                }
+                              >
+                                <i
+                                  className={`fa-solid mr-1 ${
+                                    t.trend === "spiking"
+                                      ? "fa-arrow-trend-up"
+                                      : t.trend === "worsening"
+                                        ? "fa-arrow-up"
+                                        : t.trend === "improving"
+                                          ? "fa-arrow-trend-down"
+                                          : "fa-minus"
+                                  }`}
+                                ></i>
+                                {t.trend}
+                              </span>
+                            )}
+                            {t.live_reports > 0 && (
+                              <span className="text-emerald-400">
+                                <i className="fa-solid fa-user-check mr-1"></i>
+                                {t.live_reports} live report
+                                {t.live_reports > 1 ? "s" : ""}
+                              </span>
+                            )}
+                            {t.weather_condition &&
+                              t.weather_condition !== "clear" && (
+                                <span className="text-blue-400">
+                                  <i className="fa-solid fa-cloud-rain mr-1"></i>
+                                  {t.weather_condition.replace("_", " ")}
+                                </span>
+                              )}
+                          </div>
+
+                          {/* 50/30/20 signal weights (shown when live data active) */}
+                          {t.live_used && (
+                            <div className="mt-2 space-y-0.5">
+                              <SignalBar
+                                label="Hist"
+                                pct={50}
+                                color="bg-blue-500"
+                              />
+                              <SignalBar
+                                label="Trend"
+                                pct={30}
+                                color="bg-purple-500"
+                              />
+                              <SignalBar
+                                label="Live"
+                                pct={20}
+                                color="bg-emerald-500"
+                              />
+                            </div>
+                          )}
+
+                          {/* ML prediction details when ML is the source */}
+                          {t.source === "ml+trend" && t.ml_prediction && (
+                            <div className="mt-2 bg-blue-500/5 border border-blue-500/20 rounded-lg p-2">
+                              <div className="text-[10px] text-blue-400 font-medium mb-1">
+                                <i className="fa-solid fa-microchip mr-1"></i>ML
+                                Prediction (low historical data:{" "}
+                                {t.historical_total} reports)
+                              </div>
+                              <div className="flex gap-3 text-[10px]">
+                                {t.ml_prediction.probabilities &&
+                                  Object.entries(
+                                    t.ml_prediction.probabilities,
+                                  ).map(([k, v]) => (
+                                    <span
+                                      key={k}
+                                      className={
+                                        k === "RED"
+                                          ? "text-red-400"
+                                          : k === "YELLOW"
+                                            ? "text-yellow-400"
+                                            : "text-green-400"
+                                      }
+                                    >
+                                      {k === "RED"
+                                        ? "Avoid"
+                                        : k === "YELLOW"
+                                          ? "Caution"
+                                          : "Safe"}
+                                      : {Math.round(v * 100)}%
+                                    </span>
+                                  ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Badge + reason + score */}
+                        <div className="flex flex-row sm:flex-col items-start sm:items-end justify-between gap-2 sm:min-w-[130px]">
+                          <div className="flex flex-col items-start sm:items-end gap-1">
+                            <span
+                              className={`px-3 py-1 rounded-full border text-xs font-bold ${bc.pill}`}
+                            >
+                              {b === "RED" && (
+                                <i className="fa-solid fa-triangle-exclamation mr-1"></i>
+                              )}
+                              {b === "YELLOW" && (
+                                <i className="fa-solid fa-circle-exclamation mr-1"></i>
+                              )}
+                              {b === "GREEN" && (
+                                <i className="fa-solid fa-shield-check mr-1"></i>
+                              )}
+                              {b}
+                            </span>
+                            <span className="text-[10px] text-slate-500 font-mono">
+                              Score: {t.score}/100
+                            </span>
+                          </div>
+                          {t.reason && (
+                            <p className="text-[11px] text-slate-400 italic text-right max-w-[190px]">
+                              "{t.reason}"
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Toolbar */}
+                      <div className="bg-slate-800/40 px-4 py-2.5 border-t border-slate-700/40 flex gap-2 flex-wrap">
+                        <button
+                          onClick={() => toggleRoute(trainNum)}
+                          className={`text-xs px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5
+                                        ${routeData[trainNum]?.stops ? "text-cyan-300 bg-cyan-500/20 border-cyan-500/40" : "text-slate-300 hover:text-white bg-slate-700/50 hover:bg-slate-600 border-slate-600/40"}`}
+                        >
+                          <i className="fa-solid fa-route text-cyan-400"></i>
+                          {routeData[trainNum]?.stops
+                            ? "Hide Route"
+                            : "Show Route"}
+                        </button>
+                        <button
+                          onClick={() => toggleML(trainNum)}
+                          className={`text-xs px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5
+                                        ${mlOpen ? "text-blue-300 bg-blue-500/20 border-blue-500/40" : "text-slate-300 hover:text-white bg-slate-700/50 hover:bg-slate-600 border-slate-600/40"}`}
+                        >
+                          <i className="fa-solid fa-microchip text-blue-400"></i>
+                          {mlOpen ? "Hide ML" : "ML Insights"}
+                        </button>
+                        <button
+                          onClick={() => setReportTrain(t)}
+                          className="text-xs px-3 py-1.5 rounded-lg border text-slate-300 hover:text-white bg-slate-700/50 hover:bg-emerald-600/40 border-slate-600/40 hover:border-emerald-500/40 transition-colors flex items-center gap-1.5"
+                        >
+                          <i className="fa-solid fa-user-check text-emerald-400"></i>
+                          Report Crowd
+                        </button>
+                      </div>
+
+                      {/* Route stops panel */}
+                      {routeData[trainNum] && (
+                        <div className="bg-slate-900/80 border-t border-cyan-500/20 px-4 py-3">
+                          {routeData[trainNum].loading && (
+                            <div className="text-xs text-slate-400 flex items-center gap-2">
+                              <i className="fa-solid fa-spinner fa-spin"></i>{" "}
+                              Loading route…
+                            </div>
+                          )}
+                          {routeData[trainNum].error && (
+                            <div className="text-xs text-red-400">
+                              <i className="fa-solid fa-triangle-exclamation mr-1"></i>
+                              {routeData[trainNum].error}
+                            </div>
+                          )}
+                          {routeData[trainNum].stops && (
+                            <div>
+                              <div className="text-xs text-cyan-400 font-medium mb-2">
+                                <i className="fa-solid fa-route mr-1"></i>
+                                {routeData[trainNum].stops.length} Stops
+                              </div>
+                              <div className="flex flex-wrap gap-1 items-center">
+                                {routeData[trainNum].stops.map((s, idx) => (
+                                  <React.Fragment key={idx}>
+                                    <span
+                                      className={`text-[11px] px-2 py-0.5 rounded-full border ${
+                                        s.station === params.from_station
+                                          ? "bg-green-500/20 border-green-500/40 text-green-300 font-medium"
+                                          : s.station === params.to_station
+                                            ? "bg-blue-500/20 border-blue-500/40 text-blue-300 font-medium"
+                                            : "bg-slate-800/60 border-slate-700/40 text-slate-400"
+                                      }`}
+                                    >
+                                      {s.time && (
+                                        <span className="text-slate-500 mr-1">
+                                          {to12h(s.time)}
+                                        </span>
+                                      )}
+                                      {s.station}
+                                    </span>
+                                    {idx <
+                                      routeData[trainNum].stops.length - 1 && (
+                                      <i className="fa-solid fa-chevron-right text-[8px] text-slate-600"></i>
+                                    )}
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ML Insights panel */}
+                      {mlOpen && (
+                        <div className="bg-slate-900/80 border-t border-blue-500/20 p-4">
+                          {mlData.loading && (
+                            <div className="text-xs text-slate-400 flex items-center gap-2">
+                              <i className="fa-solid fa-spinner fa-spin"></i>{" "}
+                              Running Random Forest across 24 hours…
+                            </div>
+                          )}
+                          {mlData.error && (
+                            <div className="text-xs text-red-400">
+                              <i className="fa-solid fa-triangle-exclamation mr-1"></i>
+                              {mlData.error}
+                            </div>
+                          )}
+                          {mlData.data?.hourly &&
+                            (() => {
+                              const now = new Date().getHours();
+                              const allHours = mlData.data.hourly;
+                              // Show journey hours (where historical data exists) + nearby hours for context
+                              const journeyHours = allHours.filter(
+                                (h) => h.historical_total > 0,
+                              );
+                              const journeyHourNums = journeyHours.map((h) =>
+                                parseInt(h.hour),
+                              );
+                              const minJourney = Math.max(
+                                0,
+                                Math.min(...journeyHourNums) - 1,
+                              );
+                              const maxJourney = Math.min(
+                                23,
+                                Math.max(...journeyHourNums) + 1,
+                              );
+                              // If no historical data at all, fall back to 5am-10pm ML-only view
+                              const hours =
+                                journeyHours.length > 0
+                                  ? allHours.filter((h) => {
+                                      const hr = parseInt(h.hour);
+                                      return (
+                                        hr >= minJourney && hr <= maxJourney
+                                      );
+                                    })
+                                  : allHours.filter((h) => {
+                                      const hr = parseInt(h.hour);
+                                      return hr >= 5 && hr <= 22;
+                                    });
+                              const agreePct = mlData.data.agree_pct;
+                              const d = mlData.data;
+                              const cur = d.current_hour;
+                              const probLabel = (badge) =>
+                                badge === "RED"
+                                  ? "Avoid"
+                                  : badge === "YELLOW"
+                                    ? "Caution"
+                                    : "Safe";
+                              return (
+                                <div className="space-y-3">
+                                  {/* Train identification header */}
+                                  <div className="flex items-center justify-between flex-wrap gap-2">
+                                    <div className="flex items-center gap-2">
+                                      <i className="fa-solid fa-microchip text-blue-400"></i>
+                                      <span className="text-xs font-semibold text-slate-300">
+                                        {d.train_name || trainNum}
+                                      </span>
+                                      <span className="text-[10px] text-slate-500">
+                                        {d.origin} → {d.destination} · {d.line}{" "}
+                                        · {d.day_type}
+                                      </span>
+                                    </div>
+                                    <span
+                                      className={`text-xs font-bold px-2 py-0.5 rounded ${agreePct >= 70 ? "text-green-400 bg-green-400/10" : "text-yellow-400 bg-yellow-400/10"}`}
+                                    >
+                                      {agreePct}% Agreement
+                                    </span>
+                                  </div>
+
+                                  {/* Current hour ML prediction summary */}
+                                  {cur && (
+                                    <div className="bg-slate-800/60 rounded-lg p-3 border border-slate-700/40">
+                                      <div className="flex items-center justify-between mb-2">
+                                        <span className="text-[11px] text-slate-400">
+                                          <i className="fa-regular fa-clock mr-1"></i>
+                                          Now ({cur.hour})
+                                        </span>
+                                        <span
+                                          className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
+                                            cur.ml_badge === "RED"
+                                              ? "text-red-400 bg-red-400/10 border-red-500/30"
+                                              : cur.ml_badge === "YELLOW"
+                                                ? "text-yellow-400 bg-yellow-400/10 border-yellow-500/30"
+                                                : "text-green-400 bg-green-400/10 border-green-500/30"
+                                          }`}
+                                        >
+                                          ML: {probLabel(cur.ml_badge)} (score{" "}
+                                          {cur.ml_score})
+                                        </span>
+                                      </div>
+                                      <div className="grid grid-cols-3 gap-2">
+                                        {cur.ml_probabilities &&
+                                          Object.entries(
+                                            cur.ml_probabilities,
+                                          ).map(([k, v]) => (
+                                            <div
+                                              key={k}
+                                              className="text-center"
+                                            >
+                                              <div
+                                                className={`text-[10px] font-medium ${k === "RED" ? "text-red-400" : k === "YELLOW" ? "text-yellow-400" : "text-green-400"}`}
+                                              >
+                                                {probLabel(k)}
+                                              </div>
+                                              <div className="h-1.5 bg-slate-700 rounded-full mt-0.5 overflow-hidden">
+                                                <div
+                                                  className={`h-full rounded-full ${k === "RED" ? "bg-red-500" : k === "YELLOW" ? "bg-yellow-500" : "bg-green-500"}`}
+                                                  style={{
+                                                    width: `${Math.round(v * 100)}%`,
+                                                  }}
+                                                ></div>
+                                              </div>
+                                              <div className="text-[10px] text-slate-500 mt-0.5">
+                                                {Math.round(v * 100)}%
+                                              </div>
+                                            </div>
+                                          ))}
+                                      </div>
+                                      {cur.historical_badge !== "NO DATA" && (
+                                        <div className="mt-2 text-[10px] text-slate-500">
+                                          Historical:{" "}
+                                          <span
+                                            className={`font-medium ${cur.historical_badge === "RED" ? "text-red-400" : cur.historical_badge === "YELLOW" ? "text-yellow-400" : "text-green-400"}`}
+                                          >
+                                            {probLabel(cur.historical_badge)}
+                                          </span>{" "}
+                                          (score {cur.historical_score},{" "}
+                                          {cur.historical_total} reports)
+                                          {cur.agreement !== null &&
+                                            (cur.agreement ? (
+                                              <span className="text-green-400 ml-1">
+                                                ✓ agrees
+                                              </span>
+                                            ) : (
+                                              <span className="text-orange-400 ml-1">
+                                                ✗ disagrees
+                                              </span>
+                                            ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+
+                                  {/* Journey hour heatmap */}
+                                  <div className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
+                                    Historical vs ML — Journey Window (
+                                    {hours[0]?.hour?.slice(0, 2)}:00–
+                                    {hours[hours.length - 1]?.hour?.slice(0, 2)}
+                                    :00)
+                                  </div>
+                                  <div className="flex gap-1 flex-wrap">
+                                    {hours.map((h) => {
+                                      const hr = parseInt(h.hour);
+                                      const isNow = hr === now;
+                                      const pRed = h.ml_probabilities?.RED ?? 0;
+                                      const pYel =
+                                        h.ml_probabilities?.YELLOW ?? 0;
+                                      const pGrn =
+                                        h.ml_probabilities?.GREEN ?? 0;
+                                      return (
+                                        <div
+                                          key={h.hour}
+                                          title={`${h.hour}\nHist: ${h.historical_badge}${h.historical_score != null ? " (" + h.historical_score + ")" : ""} · ${h.historical_total} reports\nML: ${h.ml_badge} (score ${h.ml_score})\n  Avoid ${Math.round(pRed * 100)}% · Caution ${Math.round(pYel * 100)}% · Safe ${Math.round(pGrn * 100)}%\n${h.verdict.toUpperCase()}`}
+                                          className={`flex flex-col items-center gap-0.5 ${isNow ? "ring-1 ring-white/50 rounded p-0.5" : ""}`}
+                                        >
+                                          <div
+                                            className={`w-5 h-3.5 rounded-t-sm ${heatColor[h.historical_badge] || "bg-slate-700"}`}
+                                          ></div>
+                                          <div
+                                            className={`w-5 h-3.5 rounded-b-sm ${heatColorML[h.ml_badge] || "bg-slate-800"}`}
+                                          ></div>
+                                          <div
+                                            className={`text-[9px] mt-0.5 ${isNow ? "text-white font-bold" : "text-slate-500"}`}
+                                          >
+                                            {h.hour.slice(0, 2)}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                  <div className="flex flex-wrap gap-3 text-[10px] text-slate-500 items-center">
+                                    <span>Top = Historical · Bottom = ML</span>
+                                    {["RED", "YELLOW", "GREEN"].map((c) => (
+                                      <span
+                                        key={c}
+                                        className="flex items-center gap-1"
+                                      >
+                                        <span
+                                          className={`w-3 h-2 rounded-sm inline-block ${heatColor[c]}`}
+                                        ></span>
+                                        {c}
+                                      </span>
+                                    ))}
+                                    {hours.some(
+                                      (h) => parseInt(h.hour) === now,
+                                    ) && (
+                                      <span className="text-white/60">
+                                        ◻ = now
+                                      </span>
+                                    )}
+                                    <span className="flex items-center gap-1">
+                                      <span className="w-3 h-2 rounded-sm inline-block bg-slate-700"></span>
+                                      No data
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-400">
+                                    <i className="fa-solid fa-circle-info mr-1 text-blue-400"></i>
+                                    {agreePct >= 70
+                                      ? "ML and historical data aligned — high confidence."
+                                      : "ML disagrees with some historical windows — use caution."}
+                                  </p>
+                                </div>
+                              );
+                            })()}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Report modal */}
+            {reportTrain && (
+              <ReportModal
+                train={reportTrain}
+                onClose={() => setReportTrain(null)}
+                onSuccess={() => setTimeout(() => setReportTrain(null), 2000)}
+              />
+            )}
+          </div>
+        );
+      };
+
+   
+      // DASHBOARD
+
+      const Dashboard = () => {
+        const [stats, setStats] = useState(null);
+        const [loading, setLoading] = useState(true);
+
+        useEffect(() => {
+          axios
+            .get(`${CROWD_API}/api/stats`)
+            .then((r) => setStats(r.data))
+            .catch(() => {})
+            .finally(() => setLoading(false));
+        }, []);
+
+        return (
+          <div className="space-y-5">
+            <div className="glass-card rounded-2xl p-5">
+              <div className="flex items-center gap-2.5 mb-5">
+                <i className="fa-solid fa-chart-pie text-indigo-400"></i>
+                <h3 className="font-semibold">System Overview</h3>
+              </div>
+              {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                  {[1, 2, 3].map((item) => (
+                    <div
+                      key={item}
+                      className="bg-slate-800/60 rounded-xl p-4 border border-slate-700/50 animate-pulse"
+                    >
+                      <div className="h-3 w-24 bg-slate-700 rounded mb-3"></div>
+                      <div className="h-8 w-20 bg-slate-700 rounded"></div>
+                      <div className="w-full bg-slate-700/80 h-1 rounded-full mt-4 overflow-hidden"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                  {[
+                    {
+                      label: "Graph Nodes",
+                      value: stats?.total_reports
+                        ? (stats.total_reports + 54).toLocaleString()
+                        : "10,054",
+                      color: "text-blue-400",
+                      bar: "bg-blue-500",
+                      w: "75%",
+                    },
+                    {
+                      label: "Relationships",
+                      value: "10,040",
+                      color: "text-purple-400",
+                      bar: "bg-purple-500",
+                      w: "66%",
+                    },
+                    {
+                      label: "ML Accuracy",
+                      value: "77.0%",
+                      color: "text-emerald-400",
+                      bar: "bg-emerald-500",
+                      w: "77%",
+                    },
+                  ].map((s) => (
+                    <div
+                      key={s.label}
+                      className="bg-slate-800/60 rounded-xl p-4 border border-slate-700/50"
+                    >
+                      <div className="text-xs text-slate-400 mb-1">
+                        {s.label}
+                      </div>
+                      <div className={`text-2xl font-bold ${s.color}`}>
+                        {s.value}
+                      </div>
+                      <div className="w-full bg-slate-700 h-1 rounded-full mt-3 overflow-hidden">
+                        <div
+                          className={`${s.bar} h-full`}
+                          style={{ width: s.w }}
+                        ></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Signal fusion explanation */}
+              <div className="bg-slate-800/40 rounded-xl p-4 border border-slate-700/40 mb-5">
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                  Signal Fusion Weights
+                </div>
+                <div className="space-y-2">
+                  {[
+                    {
+                      label: "Historical CrowdReports (Neo4j)",
+                      pct: 50,
+                      color: "bg-blue-500",
+                      desc: "All-time data for same train, time, day type",
+                    },
+                    {
+                      label: "Trend (7-day shift)",
+                      pct: 30,
+                      color: "bg-purple-500",
+                      desc: "Recent vs baseline RED% change",
+                    },
+                    {
+                      label: "Live User Reviews (last 1hr)",
+                      pct: 20,
+                      color: "bg-emerald-500",
+                      desc: "Real-time commuter reports — active when ≥1 report",
+                    },
+                  ].map((s) => (
+                    <div key={s.label}>
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-xs text-slate-300">
+                          {s.label}
+                        </span>
+                        <span className="text-xs font-bold text-slate-400">
+                          {s.pct}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className={`${s.color} h-full rounded-full`}
+                          style={{ width: `${s.pct * 2}%` }}
+                        ></div>
+                      </div>
+                      <p className="text-[10px] text-slate-600 mt-0.5">
+                        {s.desc}
+                      </p>
+                    </div>
+                  ))}
+                  <p className="text-[10px] text-slate-500 mt-1 pt-1 border-t border-slate-700/40">
+                    + Weather (OpenWeatherMap) additive bonus: +12pts heavy
+                    rain, +6pts rain, +3pts fog
+                  </p>
+                </div>
+              </div>
+
+              {stats?.crowd_distribution && (
+                <div className="bg-slate-800/40 rounded-xl p-4 border border-slate-700/40 mb-5">
+                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                    Crowd Distribution
+                  </div>
+                  <div className="flex gap-3">
+                    {Object.entries(stats.crowd_distribution).map(
+                      ([level, count]) => {
+                        const pct = Math.round(
+                          (count / stats.total_reports) * 100,
+                        );
+                        const [bg, txt] = {
+                          RED: ["bg-red-500", "text-red-400"],
+                          YELLOW: ["bg-yellow-500", "text-yellow-400"],
+                          GREEN: ["bg-green-500", "text-green-400"],
+                        }[level] || ["bg-slate-500", "text-slate-400"];
+                        return (
+                          <div key={level} className="flex-1 text-center">
+                            <div className={`text-lg font-bold ${txt}`}>
+                              {pct}%
+                            </div>
+                            <div
+                              className={`h-2 rounded-full ${bg} mt-1`}
+                              style={{ opacity: 0.8 }}
+                            ></div>
+                            <div className="text-[10px] text-slate-500 mt-1">
+                              {level}
+                            </div>
+                          </div>
+                        );
+                      },
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                  Service Status
+                </div>
+                {[
+                  {
+                    name: "Neo4j AuraDB",
+                    icon: "fa-database",
+                    color: "text-blue-400",
+                    tag: "CONNECTED",
+                    tagCls:
+                      "text-green-400 bg-green-500/10 border-green-500/20",
+                  },
+                  {
+                    name: "Random Forest ML",
+                    icon: "fa-brain",
+                    color: "text-purple-400",
+                    tag: "77% ACCURACY",
+                    tagCls:
+                      "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+                  },
+                  {
+                    name: "OpenWeatherMap",
+                    icon: "fa-cloud-sun",
+                    color: "text-sky-400",
+                    tag: "LIVE",
+                    tagCls: "text-sky-400 bg-sky-500/10 border-sky-500/20",
+                  },
+                  {
+                    name: "Groq LLaMA3",
+                    icon: "fa-microchip",
+                    color: "text-orange-400",
+                    tag: "ACTIVE",
+                    tagCls:
+                      "text-green-400 bg-green-500/10 border-green-500/20",
+                  },
+                  {
+                    name: "ChromaDB RAG",
+                    icon: "fa-layer-group",
+                    color: "text-cyan-400",
+                    tag: "LOCAL",
+                    tagCls: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+                  },
+                ].map((s) => (
+                  <div
+                    key={s.name}
+                    className="flex items-center justify-between bg-slate-800/40 p-3 rounded-lg border border-slate-700/40"
+                  >
+                    <div className="flex items-center gap-3">
+                      <i
+                        className={`fa-solid ${s.icon} ${s.color} w-4 text-center`}
+                      ></i>
+                      <span className="text-sm font-medium">{s.name}</span>
+                    </div>
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded border font-medium ${s.tagCls}`}
+                    >
+                      {s.tag}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // ══════════════════════════════════════════════════════════════════════════════
+      // APP
+      // ══════════════════════════════════════════════════════════════════════════════
+      const App = () => {
+        const [tab, setTab] = useState("crowd");
+        return (
+          <div className="min-h-screen">
+            <Header tab={tab} setTab={setTab} />
+            <main className="max-w-3xl mx-auto px-4 py-5">
+              <div className="fixed top-16 left-0 w-64 h-64 bg-blue-600/8 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+              <div className="fixed bottom-0 right-0 w-80 h-80 bg-purple-600/8 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+              {tab === "crowd" && <CrowdIntelligence />}
+              
+              {tab === "stats" && <Dashboard />}
+            </main>
+            <footer className="text-center py-5 text-slate-500 text-xs border-t border-slate-800/50 mt-8">
+              <p>
+                Team{" "}
+                <span className="text-slate-400 font-medium">Not Humans</span> ·
+                IEM Kolkata ·
+              </p>
+              <p className="mt-0.5 text-slate-600">
+                React · FastAPI · Neo4j · Random Forest · Groq LLaMA3 · ChromaDB
+              </p>
+            </footer>
+          </div>
+        );
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
